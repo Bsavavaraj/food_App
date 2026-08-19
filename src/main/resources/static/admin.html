@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - FoodFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    :root {
+      --z-red: #e23744;
+      --z-red-dark: #c82137;
+      --ink: #202020;
+      --muted: #727272;
+      --line: #ececec;
+      --panel: #ffffff;
+    }
+
+    body { background: #fafafa; }
+
+    .admin-head {
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 85% 14%, rgba(226, 55, 68, 0.14), transparent 42%),
+        linear-gradient(135deg, #fff, #fff7f8);
+      padding: 1.35rem 0 1rem;
+    }
+
+    .admin-head h1 { margin: 0; font-size: 1.75rem; font-weight: 900; color: var(--ink); }
+    .admin-head p { margin: 0.3rem 0 0; font-size: 0.9rem; color: var(--muted); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0 1.2rem;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid #ebebeb;
+      border-radius: 14px;
+      box-shadow: 0 7px 20px rgba(0, 0, 0, 0.06);
+      padding: 0.85rem;
+    }
+
+    .stat .n { font-size: 1.5rem; font-weight: 900; color: var(--z-red); margin: 0; }
+    .stat .k { font-size: 0.8rem; color: #7f7f7f; margin-top: 0.1rem; }
+
+    .tab-shell {
+      display: inline-flex;
+      border: 1px solid #e7e7e7;
+      border-radius: 999px;
+      padding: 0.22rem;
+      background: #fff;
+      gap: 0.2rem;
+      margin-bottom: 0.95rem;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .tab-btn {
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: #555;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.36rem 0.8rem;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--z-red), var(--z-red-dark));
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(226, 55, 68, 0.23);
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #ebebeb;
+      border-radius: 14px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td { padding: 0.74rem 0.78rem; border-bottom: 1px solid #f1f1f1; font-size: 0.84rem; }
+    th { background: #fbfbfb; color: #7a7a7a; text-transform: uppercase; font-size: 0.74rem; letter-spacing: 0.04em; }
+    tr:hover td { background: #fffafa; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 0.2rem 0.56rem;
+    }
+
+    .pill-green { background: #e2f6e8; color: #15783a; }
+    .pill-red { background: #ffe8eb; color: #a82433; }
+    .pill-indigo { background: #eceeff; color: #33439a; }
+
+    .act {
+      border: 1px solid #e2e2e2;
+      background: #fff;
+      border-radius: 10px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 0.28rem 0.52rem;
+      margin-right: 0.25rem;
+    }
+
+    .act.warn { color: #995600; background: #fff6e8; border-color: #ffddb1; }
+    .act.ok { color: #0f7533; background: #eaf9ef; border-color: #bfebcb; }
+    .act.danger { color: #a72433; background: #ffecee; border-color: #ffd0d6; }
+
+    .status-chip {
+      display: inline-flex;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.19rem 0.52rem;
+    }
+
+    .status-ORDER_RECEIVED { background: #e6ecff; color: #2f3f98; }
+    .status-PREPARING { background: #fff3db; color: #8f5907; }
+    .status-OUT_FOR_DELIVERY { background: #e4f0ff; color: #1f4d94; }
+    .status-DELIVERED { background: #def6e7; color: #14743a; }
+    .status-CANCELLED { background: #ffe7ea; color: #ab2433; }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg topbar">
+    <div class="container">
+      <a class="navbar-brand" href="/index.html">Food<span>Flow</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto gap-1">
+          <li class="nav-item"><a class="nav-link active" href="/admin.html">Admin</a></li>
+          <li class="nav-item"><a class="nav-link btn-nav ms-2" href="#" id="logoutBtn">Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header class="admin-head">
+    <div class="container">
+      <h1>Admin Dashboard</h1>
+      <p>Manage users, restaurants, and order operations in one place.</p>
+    </div>
+  </header>
+
+  <main class="container py-3 pb-5">
+    <div id="alertBox" class="alert d-none"></div>
+
+    <section id="statsRow" class="stats-grid">
+      <div class="stat"><p class="n">...</p><p class="k">Loading</p></div>
+      <div class="stat"><p class="n">...</p><p class="k">Loading</p></div>
+      <div class="stat"><p class="n">...</p><p class="k">Loading</p></div>
+      <div class="stat"><p class="n">...</p><p class="k">Loading</p></div>
+    </section>
+
+    <div class="tab-shell">
+      <button id="tab-users" class="tab-btn active" onclick="showTab('users')">Users</button>
+      <button id="tab-restaurants" class="tab-btn" onclick="showTab('restaurants')">Restaurants</button>
+      <button id="tab-orders" class="tab-btn" onclick="showTab('orders')">Orders</button>
+    </div>
+
+    <section id="tabContent" class="panel">
+      <div class="p-3 text-muted">Loading...</div>
+    </section>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/login.html';
+
+    const H = { 'Authorization': 'Bearer ' + token };
+    let currentTab = 'users';
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = '/login.html';
+    });
+
+    function byId(id) { return document.getElementById(id); }
+
+    function setAlert(type, text) {
+      const box = byId('alertBox');
+      box.className = 'alert alert-' + type;
+      box.textContent = text;
+    }
+
+    async function loadDashboard() {
+      const res = await fetch('/api/admin/dashboard', { headers: H });
+      if (res.status === 403) {
+        document.body.innerHTML = '<div class="container py-5"><div class="alert alert-danger">Access denied. Admin only.</div></div>';
+        return;
+      }
+
+      const data = await res.json();
+      byId('statsRow').innerHTML = `
+        <article class="stat"><p class="n">${data.totalUsers}</p><p class="k">Total Users</p></article>
+        <article class="stat"><p class="n">${data.totalRestaurants}</p><p class="k">Restaurants</p></article>
+        <article class="stat"><p class="n">${data.totalFoods}</p><p class="k">Food Items</p></article>
+        <article class="stat"><p class="n">${data.totalOrders}</p><p class="k">Orders</p></article>
+      `;
+
+      showTab('users');
+    }
+
+    function activateTab(tab) {
+      ['users', 'restaurants', 'orders'].forEach(t => {
+        byId('tab-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    async function showTab(tab) {
+      currentTab = tab;
+      activateTab(tab);
+      byId('tabContent').innerHTML = '<div class="p-3 text-muted">Loading ' + tab + '...</div>';
+
+      if (tab === 'users') {
+        const users = await (await fetch('/api/admin/users', { headers: H })).json();
+        byId('tabContent').innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody>
+                ${users.map(u => `
+                  <tr>
+                    <td>#${u.id}</td>
+                    <td>${u.name || '-'}</td>
+                    <td>${u.email || '-'}</td>
+                    <td><span class="pill pill-indigo">${u.role}</span></td>
+                    <td>${u.blocked ? '<span class="pill pill-red">Blocked</span>' : '<span class="pill pill-green">Active</span>'}</td>
+                    <td>
+                      ${u.blocked
+                        ? `<button class="act ok" onclick="toggleBlock(${u.id}, false)">Unblock</button>`
+                        : `<button class="act warn" onclick="toggleBlock(${u.id}, true)">Block</button>`}
+                      <button class="act danger" onclick="deleteUser(${u.id})">Delete</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (tab === 'restaurants') {
+        const restaurants = await (await fetch('/api/admin/restaurants', { headers: H })).json();
+        byId('tabContent').innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Name</th><th>Address</th><th>Rating</th><th>Actions</th></tr></thead>
+              <tbody>
+                ${restaurants.map(r => `
+                  <tr>
+                    <td>#${r.id}</td>
+                    <td>${r.name || '-'}</td>
+                    <td>${r.address || '-'}</td>
+                    <td>${Number(r.rating || 0).toFixed(1)} ★</td>
+                    <td><button class="act danger" onclick="deleteRestaurant(${r.id})">Delete</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      if (tab === 'orders') {
+        const orders = await (await fetch('/api/admin/orders', { headers: H })).json();
+        byId('tabContent').innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>User</th><th>Restaurant</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody>
+                ${orders.map(o => `
+                  <tr>
+                    <td>#${o.id}</td>
+                    <td>${o.user ? o.user.name : '-'}</td>
+                    <td>${o.restaurant ? o.restaurant.name : '-'}</td>
+                    <td>Rs ${Number(o.totalAmount || 0).toFixed(0)}</td>
+                    <td><span class="status-chip status-${o.status}">${o.status.replaceAll('_', ' ')}</span></td>
+                    <td>${o.orderDate ? new Date(o.orderDate).toLocaleDateString() : '-'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    async function toggleBlock(id, block) {
+      await fetch('/api/admin/users/' + id + '/' + (block ? 'block' : 'unblock'), { method: 'PUT', headers: H });
+      showTab('users');
+      setAlert('success', block ? 'User blocked.' : 'User unblocked.');
+    }
+
+    async function deleteUser(id) {
+      if (!confirm('Delete user #' + id + '?')) return;
+      await fetch('/api/admin/users/' + id, { method: 'DELETE', headers: H });
+      showTab('users');
+      setAlert('success', 'User deleted.');
+    }
+
+    async function deleteRestaurant(id) {
+      if (!confirm('Delete restaurant #' + id + '?')) return;
+      await fetch('/api/admin/restaurants/' + id, { method: 'DELETE', headers: H });
+      showTab('restaurants');
+      setAlert('success', 'Restaurant deleted.');
+    }
+
+    loadDashboard();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

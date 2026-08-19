@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bengaluru Restaurants - FoodFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    :root {
+      --ff-red: #e23744;
+      --ff-red-dark: #c81f35;
+      --ink: #1c1c1c;
+      --muted: #696969;
+      --line: #ececec;
+    }
+
+    body { background: #fafafa; }
+
+    .city-hero {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(226, 55, 68, 0.15), transparent 40%),
+        linear-gradient(135deg, #ffffff 0%, #fff7f8 50%, #fff 100%);
+      border-bottom: 1px solid var(--line);
+      padding: 1.8rem 0 1.25rem;
+    }
+
+    .city-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: #fff;
+      border: 1px solid #ffd8dc;
+      color: var(--ff-red);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .city-title {
+      color: var(--ink);
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 0.35rem;
+    }
+
+    .city-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 1rem; }
+
+    .search-shell {
+      position: relative;
+      background: #fff;
+      border: 1px solid #efefef;
+      border-radius: 14px;
+      box-shadow: 0 10px 34px rgba(28, 28, 28, 0.08);
+      overflow: hidden;
+    }
+
+    .search-shell input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 0.96rem;
+      color: #222;
+      padding: 0.9rem 2.8rem 0.9rem 2.8rem;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.95rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: none;
+      color: #999;
+      font-size: 1rem;
+      display: none;
+      cursor: pointer;
+    }
+
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      z-index: 999;
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.16);
+      border: 1px solid #f1f1f1;
+      max-height: 300px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .suggestions.show { display: block; }
+
+    .s-item {
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid #f5f5f5;
+      cursor: pointer;
+    }
+
+    .s-item:last-child { border-bottom: none; }
+    .s-item:hover { background: #fff7f8; }
+
+    .s-title { font-weight: 700; color: #1f1f1f; font-size: 0.9rem; }
+    .s-sub { color: #888; font-size: 0.78rem; margin-top: 0.15rem; }
+
+    .filters-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 250, 250, 0.92);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid #efefef;
+      padding: 0.65rem 0;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar { display: none; }
+
+    .z-chip {
+      border: 1.5px solid #e8e8e8;
+      color: #404040;
+      background: #fff;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.9rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      flex-shrink: 0;
+    }
+
+    .z-chip:hover { border-color: var(--ff-red); color: var(--ff-red); }
+    .z-chip.active { background: var(--ff-red); border-color: var(--ff-red); color: #fff; }
+
+    .results-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 1rem 0 1.1rem;
+    }
+
+    .results-count { font-size: 1rem; font-weight: 800; color: #1f1f1f; }
+    .results-count span { color: var(--ff-red); }
+
+    .sort-select {
+      border: 1.5px solid #e6e6e6;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #444;
+      padding: 0.35rem 0.75rem;
+      background: #fff;
+    }
+
+    .restaurant-card {
+      background: #fff;
+      border: 1px solid #eeeeee;
+      border-radius: 18px;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+      height: 100%;
+      box-shadow: 0 3px 12px rgba(28, 28, 28, 0.06);
+    }
+
+    .restaurant-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(28, 28, 28, 0.12);
+    }
+
+    .r-banner {
+      height: 152px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      background: linear-gradient(135deg, #fff2f3, #ffe8db);
+    }
+
+    .r-offer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fff;
+      padding: 0.45rem 0.75rem;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0));
+    }
+
+    .r-body { padding: 0.9rem; }
+
+    .r-name {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #1f1f1f;
+      margin-bottom: 0.2rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .r-cuisine, .r-area {
+      color: #727272;
+      font-size: 0.8rem;
+      margin-bottom: 0.15rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .r-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.45rem;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .rate-pill {
+      background: #24963f;
+      color: #fff;
+      font-weight: 700;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      padding: 0.18rem 0.48rem;
+    }
+
+    .r-eta { color: #666; font-weight: 600; }
+
+    .empty-box {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: #999;
+    }
+
+    @media (max-width: 576px) {
+      .city-title { font-size: 1.55rem; }
+      .r-banner { height: 138px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg topbar">
+    <div class="container">
+      <a class="navbar-brand" href="/index.html">Food<span>Flow</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto gap-1">
+          <li class="nav-item"><a class="nav-link active" href="/restaurants.html">Restaurants</a></li>
+          <li class="nav-item"><a class="nav-link" href="/cart.html">Cart</a></li>
+          <li class="nav-item"><a class="nav-link" href="/orders.html">Orders</a></li>
+          <li class="nav-item"><a class="nav-link" href="/profile.html">Profile</a></li>
+          <li class="nav-item"><a class="nav-link btn-nav ms-2" href="#" id="logoutBtn">Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <section class="city-hero">
+    <div class="container">
+      <span class="city-tag">Serving Bengaluru</span>
+      <h1 class="city-title">Find the best restaurants in Bengaluru</h1>
+      <p class="city-sub">Real local names, fast browsing, and menu-first ordering like top food apps.</p>
+
+      <div class="search-shell">
+        <span class="search-icon">Search</span>
+        <input id="searchInput" type="text" placeholder="Search by restaurant name, cuisine, or area" autocomplete="off">
+        <button id="clearSearch" class="clear-search" type="button" aria-label="Clear">X</button>
+        <div id="suggestions" class="suggestions"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="filters-wrap">
+    <div class="container">
+      <div class="mb-2 small text-muted fw-semibold">Popular Cuisines</div>
+      <div id="cuisineChips" class="chip-row mb-2"></div>
+      <div class="small text-muted fw-semibold">Bengaluru Areas</div>
+      <div id="areaChips" class="chip-row"></div>
+    </div>
+  </section>
+
+  <main class="container py-3 pb-5">
+    <div class="results-head">
+      <div id="resultCount" class="results-count">Loading restaurants...</div>
+      <select id="sortSelect" class="sort-select">
+        <option value="rating">Top Rated</option>
+        <option value="name">Name A-Z</option>
+      </select>
+    </div>
+
+    <div id="restaurantList" class="row g-4">
+      <div class="col-12 empty-box">Loading restaurants...</div>
+    </div>
+  </main>
+
+  <footer class="footer">Built with <span>Spring Boot 3.3 and Java 21</span></footer>
+
+  <script>
+    const token = localStorage.getItem('token');
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (!token) {
+      logoutBtn.textContent = 'Login';
+      logoutBtn.href = '/login.html';
+    }
+    logoutBtn.addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = '/login.html';
+    });
+
+    const cuisineOptions = ['All', 'South Indian', 'Biryani', 'Pizza', 'Burgers', 'Cafe', 'Andhra', 'North Indian'];
+    let activeCuisine = 'All';
+    let activeArea = 'All';
+    let activeSearch = '';
+    let restaurants = [];
+
+    const restMeta = {
+      "MTR - Mavalli Tiffin Room": { cuisine: 'South Indian', emoji: 'Dosa', eta: '22 min' },
+      "Vidyarthi Bhavan": { cuisine: 'South Indian', emoji: 'Idli', eta: '24 min' },
+      "Meghana Foods": { cuisine: 'Biryani', emoji: 'Biryani', eta: '28 min' },
+      "Empire Restaurant": { cuisine: 'North Indian', emoji: 'Kebab', eta: '26 min' },
+      "Truffles": { cuisine: 'Cafe', emoji: 'Burger', eta: '20 min' },
+      "Domino's Pizza": { cuisine: 'Pizza', emoji: 'Pizza', eta: '25 min' },
+      "Pizza Hut": { cuisine: 'Pizza', emoji: 'Pizza', eta: '27 min' },
+      "Burger King": { cuisine: 'Burgers', emoji: 'Burger', eta: '23 min' },
+      "Nagarjuna": { cuisine: 'Andhra', emoji: 'Curry', eta: '30 min' },
+      "Toit Brewpub": { cuisine: 'Cafe', emoji: 'Beer', eta: '33 min' },
+      "KFC": { cuisine: 'Burgers', emoji: 'Chicken', eta: '24 min' },
+      "Brahmin's Coffee Bar": { cuisine: 'South Indian', emoji: 'Coffee', eta: '21 min' }
+    };
+
+    const photoUrls = {
+      "Domino's Pizza": 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=80',
+      "KFC": 'https://images.unsplash.com/photo-1562967916-eb82221dfb92?auto=format&fit=crop&w=1200&q=80',
+      "Burger King": 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=80',
+      "Pizza Hut": 'https://images.unsplash.com/photo-1593560708920-61dd98c46a4e?auto=format&fit=crop&w=1200&q=80',
+      "MTR - Mavalli Tiffin Room": 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=1200&q=80',
+      "Vidyarthi Bhavan": 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=1200&q=80',
+      "Meghana Foods": 'https://images.unsplash.com/photo-1631452180539-96aca7d48617?auto=format&fit=crop&w=1200&q=80',
+      "Empire Restaurant": 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=1200&q=80',
+      "Truffles": 'https://images.unsplash.com/photo-1551782450-a2132b4ba21d?auto=format&fit=crop&w=1200&q=80',
+      "Toit Brewpub": 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=80',
+      "Brahmin's Coffee Bar": 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80',
+      "Koshy's": 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1200&q=80',
+      "Nagarjuna": 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=1200&q=80',
+      "Shivaji Military Hotel": 'https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=1200&q=80',
+      "The Only Place": 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1200&q=80',
+      "Hole in the Wall Cafe": 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1200&q=80',
+      "Fatty Bao": 'https://images.unsplash.com/photo-1498654896293-37aacf113fd9?auto=format&fit=crop&w=1200&q=80',
+      "Punjabi Dhaba": 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=1200&q=80',
+      "Smoke House Deli": 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80',
+      "Byg Brewski Brewing Company": 'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=80'
+    };
+
+    const bannerIcons = ['Pizza', 'Biryani', 'Dosa', 'Burger', 'Kebab', 'Coffee', 'Pasta', 'Cake', 'Curry', 'Wrap'];
+
+    function byId(id) { return document.getElementById(id); }
+
+    function esc(str) {
+      return (str || '').replace(/[&<>\"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function firstArea(address) {
+      if (!address) return 'Bengaluru';
+      const parts = address.split(',').map(s => s.trim()).filter(Boolean);
+      return parts[0] || 'Bengaluru';
+    }
+
+    function detectCuisine(r) {
+      if (restMeta[r.name]?.cuisine) return restMeta[r.name].cuisine;
+      const txt = `${r.name} ${r.address}`.toLowerCase();
+      if (txt.includes('pizza')) return 'Pizza';
+      if (txt.includes('biryani')) return 'Biryani';
+      if (txt.includes('cafe') || txt.includes('coffee')) return 'Cafe';
+      if (txt.includes('burger')) return 'Burgers';
+      return 'South Indian';
+    }
+
+    function initCuisineChips() {
+      byId('cuisineChips').innerHTML = cuisineOptions.map(c =>
+        `<button class="z-chip ${c === activeCuisine ? 'active' : ''}" onclick="setCuisine('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function initAreaChips() {
+      const preferred = ['All', 'Indiranagar', 'Koramangala', 'MG Road', 'Brigade Road', 'Residency Road', 'Jayanagar', 'Whitefield'];
+      const dynamic = [...new Set(restaurants.map(r => firstArea(r.address)))].sort((a, b) => a.localeCompare(b));
+      const allAreas = [...new Set([...preferred, ...dynamic])];
+      byId('areaChips').innerHTML = allAreas.map(a =>
+        `<button class="z-chip ${a === activeArea ? 'active' : ''}" onclick="setArea('${a.replace(/'/g, "\\'")}')">${a}</button>`
+      ).join('');
+    }
+
+    function setCuisine(cuisine) {
+      activeCuisine = cuisine;
+      initCuisineChips();
+      renderRestaurants();
+    }
+
+    function setArea(area) {
+      activeArea = area;
+      initAreaChips();
+      renderRestaurants();
+    }
+
+    function openMenu(id, name) {
+      window.location.href = `/menu.html?restaurantId=${id}&name=${encodeURIComponent(name)}`;
+    }
+
+    function renderBanner(r, fallbackIcon) {
+      const src = r.image || photoUrls[r.name];
+      if (!src) return fallbackIcon;
+      return `<img src="${src}" alt="${esc(r.name)}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">`;
+    }
+
+    function renderSuggestions(list) {
+      const box = byId('suggestions');
+      if (!activeSearch) {
+        box.classList.remove('show');
+        return;
+      }
+      if (!list.length) {
+        box.innerHTML = `<div class="s-item"><div class="s-title">No restaurants found</div><div class="s-sub">Try another search term</div></div>`;
+        box.classList.add('show');
+        return;
+      }
+      box.innerHTML = list.slice(0, 8).map(r => {
+        const cuisine = detectCuisine(r);
+        const area = firstArea(r.address);
+        return `
+          <div class="s-item" onclick="openMenu(${r.id}, '${esc(r.name)}')">
+            <div class="s-title">${esc(r.name)}</div>
+            <div class="s-sub">${esc(cuisine)} | ${esc(area)}</div>
+          </div>
+        `;
+      }).join('');
+      box.classList.add('show');
+    }
+
+    function filterRestaurants() {
+      const q = activeSearch.trim().toLowerCase();
+      let out = restaurants.filter(r => {
+        const cuisine = detectCuisine(r);
+        const area = firstArea(r.address);
+
+        const cuisineOk = activeCuisine === 'All' || cuisine === activeCuisine;
+        const areaOk = activeArea === 'All' || area.toLowerCase().includes(activeArea.toLowerCase());
+        const searchOk = !q || `${r.name} ${r.address} ${cuisine}`.toLowerCase().includes(q);
+
+        return cuisineOk && areaOk && searchOk;
+      });
+
+      const sort = byId('sortSelect').value;
+      if (sort === 'name') out.sort((a, b) => a.name.localeCompare(b.name));
+      else out.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+
+      return out;
+    }
+
+    function renderRestaurants() {
+      const list = filterRestaurants();
+      renderSuggestions(list);
+
+      byId('resultCount').textContent = 'Restaurants in Bengaluru';
+      const wrap = byId('restaurantList');
+
+      if (!list.length) {
+        wrap.innerHTML = `<div class="col-12 empty-box"><h5>No matches found</h5><p>Try changing cuisine or area filters.</p></div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map((r, i) => {
+        const meta = restMeta[r.name] || {};
+        const cuisine = meta.cuisine || detectCuisine(r);
+        const area = firstArea(r.address);
+        const eta = meta.eta || `${20 + (i % 14)} min`;
+        const icon = meta.emoji || bannerIcons[i % bannerIcons.length];
+        const offer = i % 2 === 0 ? 'Flat 30% OFF up to 120' : 'Free delivery above 199';
+
+        return `
+          <div class="col-sm-6 col-lg-4 col-xl-3">
+            <div class="restaurant-card" onclick="openMenu(${r.id}, '${esc(r.name)}')">
+              <div class="r-banner">${renderBanner(r, icon)}<div class="r-offer">${offer}</div></div>
+              <div class="r-body">
+                <div class="r-name">${esc(r.name)}</div>
+                <div class="r-cuisine">${esc(cuisine)}</div>
+                <div class="r-area">${esc(area)}</div>
+                <div class="r-meta">
+                  <span class="rate-pill">${Number(r.rating || 0).toFixed(1)} ★</span>
+                  <span class="r-eta">${eta}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadRestaurants() {
+      byId('restaurantList').innerHTML = `<div class="col-12 empty-box">Loading Bengaluru restaurants...</div>`;
+      try {
+        const res = await fetch('/api/restaurants');
+        const data = await res.json();
+        restaurants = Array.isArray(data) ? data : [];
+        initCuisineChips();
+        initAreaChips();
+        renderRestaurants();
+      } catch {
+        byId('restaurantList').innerHTML = `<div class="col-12"><div class="alert alert-danger">Unable to load restaurants.</div></div>`;
+      }
+    }
+
+    byId('searchInput').addEventListener('input', e => {
+      activeSearch = e.target.value || '';
+      byId('clearSearch').style.display = activeSearch.trim() ? 'block' : 'none';
+      renderRestaurants();
+    });
+
+    byId('searchInput').addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        activeSearch = '';
+        e.target.value = '';
+        byId('clearSearch').style.display = 'none';
+        byId('suggestions').classList.remove('show');
+        renderRestaurants();
+      }
+    });
+
+    byId('clearSearch').addEventListener('click', () => {
+      activeSearch = '';
+      byId('searchInput').value = '';
+      byId('clearSearch').style.display = 'none';
+      byId('suggestions').classList.remove('show');
+      renderRestaurants();
+    });
+
+    byId('sortSelect').addEventListener('change', renderRestaurants);
+
+    document.addEventListener('click', ev => {
+      if (!ev.target.closest('.search-shell')) {
+        byId('suggestions').classList.remove('show');
+      }
+    });
+
+    loadRestaurants();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

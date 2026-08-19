@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - FoodFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    :root {
+      --z-red: #e23744;
+      --z-red-dark: #c92137;
+      --ink: #202020;
+      --muted: #767676;
+      --line: #ececec;
+    }
+
+    body { background: #fafafa; }
+
+    .profile-head {
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 83% 13%, rgba(226, 55, 68, 0.14), transparent 42%),
+        linear-gradient(135deg, #fff, #fff7f8);
+      padding: 1.4rem 0 1rem;
+    }
+
+    .profile-head h1 { margin: 0; font-size: 1.75rem; font-weight: 900; color: var(--ink); }
+    .profile-head p { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.9rem; }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    .cardx {
+      background: #fff;
+      border: 1px solid #ececec;
+      border-radius: 16px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
+      padding: 1rem;
+      height: fit-content;
+    }
+
+    .card-titlex {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--z-red), #ff9f62);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      font-weight: 900;
+    }
+
+    .card-titlex h2 { margin: 0; font-size: 1.03rem; font-weight: 900; color: #242424; }
+    .card-titlex p { margin: 0.1rem 0 0; color: #7d7d7d; font-size: 0.8rem; }
+
+    .meta-row {
+      display: flex;
+      gap: 0.55rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .meta-pill {
+      border: 1px solid #e8e8e8;
+      border-radius: 999px;
+      padding: 0.24rem 0.62rem;
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: #555;
+      background: #fff;
+    }
+
+    .save-btn {
+      border: none;
+      width: 100%;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 0.87rem;
+      font-weight: 900;
+      padding: 0.62rem;
+      background: linear-gradient(135deg, var(--z-red), var(--z-red-dark));
+      box-shadow: 0 9px 20px rgba(226, 55, 68, 0.24);
+    }
+
+    .alt-btn {
+      border: 1px solid #e2e2e2;
+      width: 100%;
+      border-radius: 12px;
+      color: #4f4f4f;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 0.56rem;
+      background: #fff;
+    }
+
+    @media (max-width: 900px) {
+      .profile-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg topbar">
+    <div class="container">
+      <a class="navbar-brand" href="/index.html">Food<span>Flow</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto gap-1">
+          <li class="nav-item"><a class="nav-link" href="/restaurants.html">Restaurants</a></li>
+          <li class="nav-item"><a class="nav-link" href="/cart.html">Cart</a></li>
+          <li class="nav-item"><a class="nav-link" href="/orders.html">Orders</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/profile.html">Profile</a></li>
+          <li class="nav-item"><a class="nav-link btn-nav ms-2" href="#" id="logoutBtn">Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header class="profile-head">
+    <div class="container">
+      <h1>My Profile</h1>
+      <p>Manage your personal details and account security.</p>
+    </div>
+  </header>
+
+  <main class="container pb-5">
+    <div id="globalAlert" class="alert d-none mt-3"></div>
+
+    <section class="profile-grid">
+      <article class="cardx">
+        <div class="card-titlex">
+          <div class="avatar" id="avatarChar">U</div>
+          <div>
+            <h2 id="headerName">Loading...</h2>
+            <p id="headerRole">Role</p>
+          </div>
+        </div>
+        <div class="meta-row">
+          <span class="meta-pill" id="metaEmail">Email</span>
+          <span class="meta-pill" id="metaPhone">Phone</span>
+        </div>
+
+        <form id="profileForm">
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="name">Full Name</label>
+            <input id="name" type="text" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="email">Email</label>
+            <input id="email" type="email" class="form-control" disabled>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="phone">Phone</label>
+            <input id="phone" type="tel" class="form-control">
+          </div>
+          <button class="save-btn" type="submit">Save Profile</button>
+        </form>
+      </article>
+
+      <article class="cardx">
+        <div class="card-titlex">
+          <div class="avatar" style="background:linear-gradient(135deg,#2f2f2f,#4b4b4b);">S</div>
+          <div>
+            <h2>Security</h2>
+            <p>Change your account password</p>
+          </div>
+        </div>
+
+        <form id="pwForm">
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="oldPassword">Current Password</label>
+            <input id="oldPassword" type="password" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="newPassword">New Password</label>
+            <input id="newPassword" type="password" class="form-control" required>
+          </div>
+          <button class="save-btn" type="submit">Update Password</button>
+        </form>
+
+        <button class="alt-btn mt-2" onclick="window.location.href='/orders.html'">View My Orders</button>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/login.html';
+
+    const H = { 'Authorization': 'Bearer ' + token };
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = '/login.html';
+    });
+
+    function byId(id) { return document.getElementById(id); }
+
+    function setAlert(type, text) {
+      const box = byId('globalAlert');
+      box.className = 'alert alert-' + type + ' mt-3';
+      box.textContent = text;
+    }
+
+    function applyProfile(user) {
+      byId('name').value = user.name || '';
+      byId('email').value = user.email || '';
+      byId('phone').value = user.phone || '';
+      byId('headerName').textContent = user.name || 'User';
+      byId('headerRole').textContent = 'Role: ' + (user.role || 'USER');
+      byId('metaEmail').textContent = user.email || 'No email';
+      byId('metaPhone').textContent = user.phone || 'No phone';
+      byId('avatarChar').textContent = (user.name || 'U').charAt(0).toUpperCase();
+    }
+
+    async function loadProfile() {
+      const res = await fetch('/api/user/profile', { headers: H });
+      const user = await res.json();
+      if (!res.ok) {
+        setAlert('danger', user.error || 'Unable to load profile');
+        return;
+      }
+      applyProfile(user);
+    }
+
+    byId('profileForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const payload = { name: byId('name').value, phone: byId('phone').value };
+
+      const res = await fetch('/api/user/profile', {
+        method: 'PUT',
+        headers: { ...H, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setAlert('danger', data.error || 'Profile update failed');
+        return;
+      }
+
+      applyProfile(data);
+      setAlert('success', 'Profile updated successfully.');
+    });
+
+    byId('pwForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const payload = {
+        oldPassword: byId('oldPassword').value,
+        newPassword: byId('newPassword').value
+      };
+
+      const res = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { ...H, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setAlert('danger', data.error || 'Password update failed');
+        return;
+      }
+
+      byId('pwForm').reset();
+      setAlert('success', data.message || 'Password updated.');
+    });
+
+    loadProfile();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

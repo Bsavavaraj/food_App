@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart - FoodFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    :root {
+      --z-red: #e23744;
+      --z-red-dark: #c82036;
+      --ink: #202020;
+      --muted: #737373;
+      --line: #ebebeb;
+    }
+
+    body { background: #fafafa; }
+
+    .cart-head {
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 86% 15%, rgba(226, 55, 68, 0.13), transparent 42%),
+        linear-gradient(135deg, #fff, #fff7f8);
+      padding: 1.35rem 0 1rem;
+    }
+
+    .cart-head h1 { margin: 0; font-size: 1.75rem; font-weight: 900; color: var(--ink); }
+    .cart-head p { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.92rem; }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #ececec;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid #f1f1f1;
+      font-weight: 800;
+      color: #2c2c2c;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 0.8rem;
+      align-items: center;
+      padding: 0.92rem 1rem;
+      border-bottom: 1px solid #f3f3f3;
+    }
+
+    .item-row:last-child { border-bottom: none; }
+
+    .item-title { font-size: 0.93rem; font-weight: 800; color: #222; margin: 0; }
+    .item-sub { font-size: 0.79rem; color: #828282; margin: 0.18rem 0 0; }
+
+    .qty-wrap {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #e2e2e2;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .qty-btn {
+      border: none;
+      background: #fff;
+      width: 30px;
+      height: 30px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #3c3c3c;
+    }
+
+    .qty-num {
+      width: 34px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: #222;
+    }
+
+    .price-col {
+      text-align: right;
+      min-width: 78px;
+    }
+
+    .line-price { font-size: 0.9rem; font-weight: 900; color: #222; }
+    .remove-btn {
+      border: none;
+      background: none;
+      color: #c93644;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0;
+      margin-top: 0.2rem;
+    }
+
+    .summary { padding: 1rem; }
+
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.86rem;
+      color: #555;
+    }
+
+    .sum-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.02rem;
+      color: #1f1f1f;
+      font-weight: 900;
+      margin: 0.68rem 0 0.95rem;
+    }
+
+    .btn-checkout {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 900;
+      padding: 0.64rem;
+      background: linear-gradient(135deg, var(--z-red), var(--z-red-dark));
+      box-shadow: 0 10px 18px rgba(226, 55, 68, 0.24);
+    }
+
+    .btn-clear {
+      width: 100%;
+      margin-top: 0.55rem;
+      border: 1.5px solid #e4e4e4;
+      border-radius: 12px;
+      background: #fff;
+      color: #4b4b4b;
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 0.58rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3.5rem 1.2rem;
+      color: #8e8e8e;
+    }
+
+    .empty-state h5 { color: #2d2d2d; font-size: 1.1rem; font-weight: 900; margin-bottom: 0.35rem; }
+
+    @media (max-width: 575px) {
+      .item-row { grid-template-columns: 1fr; }
+      .price-col { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg topbar">
+    <div class="container">
+      <a class="navbar-brand" href="/index.html">Food<span>Flow</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto gap-1">
+          <li class="nav-item"><a class="nav-link" href="/restaurants.html">Restaurants</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/cart.html">Cart</a></li>
+          <li class="nav-item"><a class="nav-link" href="/orders.html">Orders</a></li>
+          <li class="nav-item"><a class="nav-link" href="/profile.html">Profile</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header class="cart-head">
+    <div class="container">
+      <h1>Your Cart</h1>
+      <p>Review items, update quantity, and place your order.</p>
+    </div>
+  </header>
+
+  <main class="container py-4 pb-5">
+    <div id="alertBox" class="alert d-none"></div>
+    <div id="cartRoot"></div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/login.html';
+
+    function byId(id) { return document.getElementById(id); }
+
+    async function loadCart() {
+      const root = byId('cartRoot');
+      root.innerHTML = '<div class="text-center py-5 text-muted">Loading cart...</div>';
+
+      try {
+        const res = await fetch('/api/cart', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || 'Failed to load cart');
+
+        if (!data.items || !data.items.length) {
+          root.innerHTML = `
+            <div class="panel empty-state">
+              <h5>Your cart is empty</h5>
+              <p>Pick dishes from Bengaluru restaurants and come back here.</p>
+              <a href="/restaurants.html" class="btn btn-warning mt-2 px-4">Browse Restaurants</a>
+            </div>
+          `;
+          return;
+        }
+
+        root.innerHTML = `
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <section class="panel">
+                <div class="panel-head">Items (${data.items.length})</div>
+                ${data.items.map(item => `
+                  <article class="item-row">
+                    <div>
+                      <p class="item-title">${item.food.name}</p>
+                      <p class="item-sub">Rs ${Number(item.food.price).toFixed(0)} each</p>
+                    </div>
+                    <div class="qty-wrap">
+                      <button class="qty-btn" onclick="updateQty(${item.id}, ${item.quantity - 1})">-</button>
+                      <span class="qty-num">${item.quantity}</span>
+                      <button class="qty-btn" onclick="updateQty(${item.id}, ${item.quantity + 1})">+</button>
+                    </div>
+                    <div class="price-col">
+                      <div class="line-price">Rs ${(item.food.price * item.quantity).toFixed(0)}</div>
+                      <button class="remove-btn" onclick="removeItem(${item.id})">Remove</button>
+                    </div>
+                  </article>
+                `).join('')}
+              </section>
+            </div>
+            <div class="col-lg-4">
+              <aside class="panel summary">
+                <div class="sum-row"><span>Subtotal</span><span>Rs ${Number(data.total).toFixed(0)}</span></div>
+                <div class="sum-row"><span>Delivery</span><span style="color:#16863a;font-weight:700;">Free</span></div>
+                <div class="sum-total"><span>Total</span><span>Rs ${Number(data.total).toFixed(0)}</span></div>
+
+                <label class="form-label fw-bold" for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod" class="form-select mb-3">
+                  <option value="DUMMY">Dummy Payment (Test)</option>
+                  <option value="RAZORPAY">Razorpay</option>
+                  <option value="STRIPE">Stripe</option>
+                </select>
+
+                <button class="btn-checkout" onclick="placeOrder()">Place Order</button>
+                <button class="btn-clear" onclick="clearCart()">Clear Cart</button>
+              </aside>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        root.innerHTML = '<div class="alert alert-danger">' + err.message + '</div>';
+      }
+    }
+
+    async function updateQty(itemId, qty) {
+      if (qty < 1) {
+        await removeItem(itemId);
+        return;
+      }
+
+      await fetch('/api/cart/update', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ cartItemId: itemId, quantity: qty })
+      });
+
+      loadCart();
+    }
+
+    async function removeItem(id) {
+      await fetch('/api/cart/remove/' + id, {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+
+      loadCart();
+    }
+
+    async function clearCart() {
+      if (!confirm('Clear all cart items?')) return;
+      await fetch('/api/cart/clear', {
+        method: 'DELETE',
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+
+      loadCart();
+    }
+
+    async function placeOrder() {
+      const alertBox = byId('alertBox');
+      const paymentMethod = byId('paymentMethod')?.value || 'DUMMY';
+
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ paymentMethod })
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Order failed');
+
+        alertBox.className = 'alert alert-success';
+        alertBox.textContent = 'Order #' + data.order.id + ' placed successfully. Redirecting to orders...';
+        setTimeout(() => { window.location.href = '/orders.html'; }, 1200);
+      } catch (err) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = err.message;
+      }
+    }
+
+    loadCart();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

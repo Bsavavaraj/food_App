@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders - FoodFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    :root {
+      --z-red: #e23744;
+      --z-red-dark: #c92137;
+      --line: #ececec;
+      --muted: #747474;
+    }
+
+    body { background: #fafafa; }
+
+    .orders-head {
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 83% 13%, rgba(226, 55, 68, 0.14), transparent 40%),
+        linear-gradient(135deg, #fff, #fff7f8);
+      padding: 1.4rem 0 1rem;
+    }
+
+    .orders-head h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: #1f1f1f;
+    }
+
+    .orders-head p {
+      margin: 0.32rem 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .order-card {
+      background: #fff;
+      border: 1px solid #ececec;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      padding: 1rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+
+    .order-id { font-size: 1rem; font-weight: 900; color: #1f1f1f; margin: 0; }
+    .order-sub { color: #7c7c7c; font-size: 0.8rem; margin: 0.2rem 0 0; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 0.28rem 0.68rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .status-ORDER_RECEIVED { background: #e8ecff; color: #2f3a93; }
+    .status-PREPARING { background: #fff3da; color: #8a5706; }
+    .status-OUT_FOR_DELIVERY { background: #e3f0ff; color: #1f4a8f; }
+    .status-DELIVERED { background: #dff7e7; color: #147334; }
+    .status-CANCELLED { background: #ffe7ea; color: #a02433; }
+
+    .amount { font-weight: 900; color: #1f1f1f; font-size: 1rem; text-align: right; }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #ececec;
+      overflow: hidden;
+      margin: 0.65rem 0 0.4rem;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--z-red), #ff9d5c);
+      transition: width 0.3s ease;
+    }
+
+    .steps {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: #979797;
+      margin-bottom: 0.6rem;
+    }
+
+    .actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+
+    .btn-smx {
+      border-radius: 10px;
+      padding: 0.38rem 0.68rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: none;
+    }
+
+    .btn-cancel { background: #fff0f2; color: #b82937; border: 1px solid #ffd2d8; }
+    .btn-reorder { background: linear-gradient(135deg, var(--z-red), var(--z-red-dark)); color: #fff; }
+
+    .empty-view {
+      text-align: center;
+      background: #fff;
+      border: 1px solid #ececec;
+      border-radius: 16px;
+      padding: 3.5rem 1rem;
+      color: #8e8e8e;
+    }
+
+    .empty-view h5 { color: #2f2f2f; font-weight: 900; margin-bottom: 0.35rem; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg topbar">
+    <div class="container">
+      <a class="navbar-brand" href="/index.html">Food<span>Flow</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto gap-1">
+          <li class="nav-item"><a class="nav-link" href="/restaurants.html">Restaurants</a></li>
+          <li class="nav-item"><a class="nav-link" href="/cart.html">Cart</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/orders.html">Orders</a></li>
+          <li class="nav-item"><a class="nav-link" href="/profile.html">Profile</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <header class="orders-head">
+    <div class="container">
+      <h1>My Orders</h1>
+      <p>Track order progress, status, and recent order history.</p>
+    </div>
+  </header>
+
+  <main class="container py-4 pb-5">
+    <div id="alertBox" class="alert d-none"></div>
+    <div id="ordersRoot">
+      <div class="text-center py-5 text-muted">Loading orders...</div>
+    </div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = '/login.html';
+
+    const statusMap = {
+      ORDER_RECEIVED: { label: 'Order Received', progress: 12 },
+      PREPARING: { label: 'Preparing', progress: 42 },
+      OUT_FOR_DELIVERY: { label: 'Out for Delivery', progress: 76 },
+      DELIVERED: { label: 'Delivered', progress: 100 },
+      CANCELLED: { label: 'Cancelled', progress: 0 }
+    };
+
+    function byId(id) { return document.getElementById(id); }
+
+    async function loadOrders() {
+      const root = byId('ordersRoot');
+      root.innerHTML = '<div class="text-center py-5 text-muted">Loading orders...</div>';
+
+      try {
+        const res = await fetch('/api/orders', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const orders = await res.json();
+
+        if (!res.ok) throw new Error(orders.error || 'Unable to load orders');
+
+        if (!orders.length) {
+          root.innerHTML = `
+            <section class="empty-view">
+              <h5>No orders yet</h5>
+              <p>Place your first order from Bengaluru restaurants.</p>
+              <a class="btn btn-warning mt-2 px-4" href="/restaurants.html">Browse Restaurants</a>
+            </section>
+          `;
+          return;
+        }
+
+        const ordered = [...orders].reverse();
+        root.innerHTML = ordered.map(o => {
+          const state = statusMap[o.status] || { label: o.status, progress: 0 };
+          return `
+            <article class="order-card">
+              <div class="order-top">
+                <div>
+                  <p class="order-id">Order #${o.id}</p>
+                  <p class="order-sub">${o.restaurant ? o.restaurant.name : 'Restaurant'} | ${new Date(o.orderDate).toLocaleString()}</p>
+                </div>
+                <div style="text-align:right;">
+                  <span class="status-pill status-${o.status}">${state.label}</span>
+                  <div class="amount">Rs ${Number(o.totalAmount).toFixed(0)}</div>
+                </div>
+              </div>
+
+              <div class="progress-track"><div class="progress-bar" style="width:${state.progress}%"></div></div>
+              <div class="steps"><span>Placed</span><span>Preparing</span><span>On the way</span><span>Delivered</span></div>
+
+              <div class="actions">
+                ${(o.status !== 'CANCELLED' && o.status !== 'DELIVERED')
+                  ? `<button class="btn-smx btn-cancel" onclick="cancelOrder(${o.id})">Cancel Order</button>`
+                  : ''}
+                <a href="/restaurants.html" class="btn-smx btn-reorder" style="text-decoration:none;">Reorder</a>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } catch (err) {
+        root.innerHTML = '<div class="alert alert-danger">' + err.message + '</div>';
+      }
+    }
+
+    async function cancelOrder(id) {
+      if (!confirm('Cancel order #' + id + '?')) return;
+      const alertBox = byId('alertBox');
+
+      try {
+        const res = await fetch('/api/orders/cancel/' + id, {
+          method: 'PUT',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || 'Cancel failed');
+
+        alertBox.className = 'alert alert-success';
+        alertBox.textContent = 'Order #' + id + ' cancelled successfully.';
+        loadOrders();
+      } catch (err) {
+        alertBox.className = 'alert alert-danger';
+        alertBox.textContent = err.message;
+      }
+    }
+
+    loadOrders();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

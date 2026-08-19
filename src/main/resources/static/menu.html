@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Restaurant Menu - FoodFlow</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    :root {
+      --z-red: #e23744;
+      --z-red-dark: #c92138;
+      --line: #ededed;
+      --ink: #1f1f1f;
+      --muted: #6f6f6f;
+    }
+
+    body { background: #fafafa; }
+
+    .menu-hero {
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 82% 12%, rgba(226, 55, 68, 0.12), transparent 45%),
+        linear-gradient(135deg, #fff, #fff7f8);
+      padding: 1.35rem 0 1rem;
+    }
+
+    .menu-title {
+      color: var(--ink);
+      font-size: 1.9rem;
+      line-height: 1.2;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+
+    .menu-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .hero-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #f0d4d7;
+      color: #494949;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.3rem 0.7rem;
+    }
+
+    .controls-stick {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      border-bottom: 1px solid var(--line);
+      background: rgba(250, 250, 250, 0.92);
+      backdrop-filter: blur(7px);
+      padding: 0.7rem 0;
+    }
+
+    .search-box {
+      position: relative;
+      background: #fff;
+      border: 1px solid #e9e9e9;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .search-box input {
+      width: 100%;
+      border: none;
+      outline: none;
+      padding: 0.7rem 0.9rem 0.7rem 2.4rem;
+      font-size: 0.88rem;
+    }
+
+    .search-box span {
+      position: absolute;
+      left: 0.78rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9a9a9a;
+      font-size: 0.9rem;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 0.45rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border-radius: 999px;
+      border: 1.5px solid #e7e7e7;
+      background: #fff;
+      color: #4d4d4d;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.3rem 0.85rem;
+      cursor: pointer;
+      transition: all 0.16s;
+      flex-shrink: 0;
+    }
+
+    .chip:hover { border-color: var(--z-red); color: var(--z-red); }
+    .chip.active { background: var(--z-red); border-color: var(--z-red); color: #fff; }
+
+    .menu-count {
+      color: #2a2a2a;
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin: 1rem 0 0.85rem;
+    }
+
+    .menu-count span { color: var(--z-red); }
+
+    .food-card {
+      background: #fff;
+      border: 1px solid #ededed;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.17s ease, box-shadow 0.17s ease;
+    }
+
+    .food-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.11);
+    }
+
+    .food-head {
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.7rem;
+      border-radius: 16px 16px 0 0;
+      background: linear-gradient(135deg, #fff2f3, #ffe8de);
+    }
+
+    .food-body {
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .food-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #1f1f1f;
+      margin-bottom: 0.22rem;
+    }
+
+    .food-desc {
+      font-size: 0.8rem;
+      color: #707070;
+      line-height: 1.35;
+      margin-bottom: 0.7rem;
+      min-height: 42px;
+    }
+
+    .food-foot {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .price {
+      color: #1f1f1f;
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .price span {
+      color: #8f8f8f;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: block;
+      margin-top: -2px;
+    }
+
+    .add-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 0.43rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--z-red), var(--z-red-dark));
+      box-shadow: 0 6px 14px rgba(226, 55, 68, 0.24);
+    }
+
+    .add-btn:disabled { opacity: 0.75; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      margin-bottom: 0.5rem;
+      width: fit-content;
+    }
+
+    .pill-veg { background: #e8f8ec; color: #0f7b2f; }
+    .pill-nonveg { background: #ffe9ea; color: #ad1f30; }
+
+    .cart-fab {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 240;
+      border: none;
+      border-radius: 999px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 0.72rem 1.05rem;
+      background: linear-gradient(135deg, #1f1f1f, #373737);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.24);
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 3.6rem 1rem;
+      color: #9a9a9a;
+    }
+
+    @media (max-width: 576px) {
+      .menu-title { font-size: 1.45rem; }
+      .food-head { height: 118px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg topbar">
+    <div class="container">
+      <a class="navbar-brand" href="/index.html">Food<span>Flow</span></a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto gap-1">
+          <li class="nav-item"><a class="nav-link active" href="/restaurants.html">Restaurants</a></li>
+          <li class="nav-item"><a class="nav-link" href="/cart.html">Cart</a></li>
+          <li class="nav-item"><a class="nav-link" href="/orders.html">Orders</a></li>
+          <li class="nav-item"><a class="nav-link" href="/profile.html">Profile</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <section class="menu-hero">
+    <div class="container">
+      <a href="/restaurants.html" style="color:#e23744;font-weight:700;font-size:0.84rem;text-decoration:none">Back to Bengaluru restaurants</a>
+      <h1 id="restaurantName" class="menu-title mt-2">Restaurant Menu</h1>
+      <p class="menu-sub">Browse dishes, see prices, and add your favorites to cart.</p>
+      <div class="hero-badges">
+        <span class="hero-badge">Bengaluru Delivery</span>
+        <span class="hero-badge">Fresh and hot meals</span>
+        <span class="hero-badge">Best price picks</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls-stick">
+    <div class="container">
+      <div class="row g-2 align-items-center mb-2">
+        <div class="col-md-6">
+          <div class="search-box">
+            <span>Search</span>
+            <input id="searchInput" type="text" placeholder="Search dishes in this restaurant">
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select id="sortSelect" class="form-select form-select-sm">
+            <option value="popular">Sort: Popular</option>
+            <option value="priceAsc">Price: Low to High</option>
+            <option value="priceDesc">Price: High to Low</option>
+            <option value="name">Name A-Z</option>
+          </select>
+        </div>
+      </div>
+      <div id="categoryRow" class="filter-row"></div>
+    </div>
+  </section>
+
+  <main class="container pb-5">
+    <div id="menuCount" class="menu-count">Loading menu...</div>
+    <div id="menuList" class="row g-4">
+      <div class="col-12 empty-box">Loading dishes...</div>
+    </div>
+  </main>
+
+  <button class="cart-fab" onclick="window.location.href='/cart.html'">Go to Cart</button>
+
+  <div id="toastBox" class="position-fixed bottom-0 end-0 p-3" style="z-index:9999"></div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    const params = new URLSearchParams(window.location.search);
+    const restaurantId = params.get('restaurantId');
+    const restaurantName = params.get('name') || 'Restaurant';
+
+    if (!restaurantId) {
+      window.location.href = '/restaurants.html';
+    }
+
+    document.getElementById('restaurantName').textContent = restaurantName;
+
+    const icons = ['Pizza', 'Burger', 'Dosa', 'Biryani', 'Pasta', 'Kebab', 'Coffee', 'Cake', 'Wrap', 'Noodles'];
+
+    let allFoods = [];
+    let selectedCategory = 'All';
+    let searchText = '';
+
+    function esc(str) {
+      return (str || '').replace(/[&<>\"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function buildCategoryFilters() {
+      const categories = [...new Set(allFoods.map(f => f.category || 'Others'))];
+      const list = ['All', ...categories];
+      const row = document.getElementById('categoryRow');
+      row.innerHTML = list.map(cat =>
+        `<button class="chip ${cat === selectedCategory ? 'active' : ''}" onclick="setCategory('${(cat || '').replace(/'/g, "\\'")}')">${cat}</button>`
+      ).join('');
+    }
+
+    function setCategory(cat) {
+      selectedCategory = cat;
+      buildCategoryFilters();
+      renderMenu();
+    }
+
+    function normalizeDescription(food) {
+      return food.description || 'Chef special prepared fresh with quality ingredients.';
+    }
+
+    function filteredFoods() {
+      const q = searchText.trim().toLowerCase();
+      let out = allFoods.filter(f => {
+        const byCategory = selectedCategory === 'All' || (f.category || 'Others') === selectedCategory;
+        const bySearch = !q || `${f.name} ${f.description || ''} ${f.category || ''}`.toLowerCase().includes(q);
+        return byCategory && bySearch;
+      });
+
+      const sort = document.getElementById('sortSelect').value;
+      if (sort === 'name') out.sort((a, b) => a.name.localeCompare(b.name));
+      if (sort === 'priceAsc') out.sort((a, b) => (a.price || 0) - (b.price || 0));
+      if (sort === 'priceDesc') out.sort((a, b) => (b.price || 0) - (a.price || 0));
+      return out;
+    }
+
+    function renderMenu() {
+      const list = filteredFoods();
+      document.getElementById('menuCount').innerHTML = `<span>${list.length}</span> dishes available`;
+
+      const wrap = document.getElementById('menuList');
+      if (!list.length) {
+        wrap.innerHTML = `<div class="col-12 empty-box"><h5>No dishes found</h5><p>Try another search or category.</p></div>`;
+        return;
+      }
+
+      wrap.innerHTML = list.map((f, idx) => {
+        const isVeg = (f.category || '').toLowerCase().includes('veg') && !(f.category || '').toLowerCase().includes('non-veg');
+        const badge = isVeg ? '<span class="pill pill-veg">Veg</span>' : '<span class="pill pill-nonveg">Non-Veg</span>';
+        return `
+          <div class="col-sm-6 col-lg-4 col-xl-3">
+            <div class="food-card">
+              <div class="food-head">${icons[idx % icons.length]}</div>
+              <div class="food-body">
+                ${badge}
+                <div class="food-name">${esc(f.name)}</div>
+                <div class="food-desc">${esc(normalizeDescription(f))}</div>
+                <div class="food-foot">
+                  <div class="price">Rs ${Number(f.price || 0).toFixed(0)}<span>inclusive of taxes</span></div>
+                  <button class="add-btn" onclick="addToCart(${f.id}, this)">Add</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function addToCart(foodId, btn) {
+      if (!token) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Adding';
+
+      try {
+        const res = await fetch('/api/cart/add', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ foodId, quantity: 1 })
+        });
+
+        if (!res.ok) throw new Error();
+
+        showToast('Added to cart', 'success');
+        btn.textContent = 'Added';
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = 'Add';
+        }, 1200);
+      } catch {
+        showToast('Unable to add item', 'danger');
+        btn.disabled = false;
+        btn.textContent = 'Add';
+      }
+    }
+
+    function showToast(message, kind) {
+      const id = 'toast-' + Date.now();
+      document.getElementById('toastBox').insertAdjacentHTML('beforeend', `
+        <div id="${id}" class="toast show align-items-center text-bg-${kind} border-0 mb-2" role="alert" style="min-width:210px;border-radius:12px">
+          <div class="d-flex">
+            <div class="toast-body fw-semibold">${message}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" onclick="document.getElementById('${id}').remove()"></button>
+          </div>
+        </div>
+      `);
+      setTimeout(() => document.getElementById(id)?.remove(), 2200);
+    }
+
+    async function loadMenu() {
+      document.getElementById('menuList').innerHTML = `<div class="col-12 empty-box">Loading dishes and prices...</div>`;
+      try {
+        const res = await fetch(`/api/foods?restaurantId=${restaurantId}`);
+        const data = await res.json();
+        allFoods = Array.isArray(data) ? data : [];
+        buildCategoryFilters();
+        renderMenu();
+      } catch {
+        document.getElementById('menuList').innerHTML = `<div class="col-12"><div class="alert alert-danger">Unable to load menu for this restaurant.</div></div>`;
+      }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchText = e.target.value || '';
+      renderMenu();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', renderMenu);
+
+    loadMenu();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
